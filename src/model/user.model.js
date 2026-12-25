@@ -1,34 +1,32 @@
-const { stringifyCookie } = require('cookie')
-const mongoose = require('mongoose')
+const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
 
     username: {
         type: String,
-        require: true,
+        required: true,
         unique: true
     },
 
     email: {
         type: String,
-        require: true,
+        required: true,
         unique: true
     },
 
     password: {
         type: String,
-        require: true,
+        required: true
     },
 
-    role:{
+    role: {
         type: String,
-        enum: ['user', 'artist'],
-        default: 'user',
+        enum: ["user", "artist"],
+        default: "user"
     }
 
-})
+});
 
-
-const usermodel = mongoose.model('user', userSchema);
+const usermodel = mongoose.model("user", userSchema);
 
 module.exports = usermodel;
