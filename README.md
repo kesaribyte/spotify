@@ -1,41 +1,63 @@
-# Spotify Clone
+# 🎵 Spotify Clone
 
-A full-stack music streaming web application inspired by Spotify. Built using React, Node.js, Express.js, and MongoDB.
+A full-stack music streaming web application inspired by Spotify. Built using **React, Node.js, Express.js, and MongoDB**.
 
-## Features
+## 📸 Screenshots
 
-### Authentication
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Register Page
+![Register Page](screenshots/register.png)
+
+### Artist Dashboard
+![Artist Dashboard](screenshots/artist-dashboard.png)
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+---
+
+## ✨ Features
+
+### 🔐 Authentication
 - User registration and login
 - JWT-based authentication using HTTP-only cookies
 - Password hashing with bcrypt
 - Protected routes
+- Role-based access control
 
-### User Features
+### 🎧 User Features
 - Browse available music
 - Play music
 - View albums and songs
 - Access the music player
 
-### Artist Features
-- Artist dashboard
+### 🎤 Artist Features
+- Dedicated artist dashboard
 - Upload music
 - Create albums
 - Manage uploaded music
 
-### Admin Features
-- Admin dashboard
+### 🛡️ Admin Features
+- Dedicated admin dashboard
 - View registered users
 - Manage user roles
 - Promote users to artists
 
-## Tech Stack
+---
+
+## 🛠️ Tech Stack
 
 ### Frontend
 - React
 - Vite
 - React Router
-- CSS
 - JavaScript
+- CSS
 
 ### Backend
 - Node.js
@@ -47,10 +69,12 @@ A full-stack music streaming web application inspired by Spotify. Built using Re
 - Cookie Parser
 - CORS
 
-### Storage
-- ImageKit for music file storage
+### File Storage
+- ImageKit
 
-## Project Structure
+---
+
+## 📁 Project Structure
 
 ```text
 backend-project/
@@ -77,10 +101,19 @@ backend-project/
 │   ├── index.html
 │   └── package.json
 │
+├── screenshots/
+│   ├── home.png
+│   ├── login.png
+│   ├── register.png
+│   ├── artist-dashboard.png
+│   └── admin-dashboard.png
+│
 └── README.md
 ```
 
-## Installation and Setup
+---
+
+## ⚙️ Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -91,12 +124,14 @@ cd spotify
 
 ### 2. Backend Setup
 
+Navigate to the backend directory:
+
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=3000
@@ -108,21 +143,21 @@ IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
 IMAGEKIT_URL_ENDPOINT=your_imagekit_url_endpoint
 ```
 
-Add any additional environment variables required by your backend configuration.
+Add any other environment variables required by your backend configuration.
 
-Start the backend:
+Start the backend server:
 
 ```bash
 npm run dev
 ```
 
-Backend runs at:
+Backend URL:
 
 `http://localhost:3000`
 
 ### 3. Frontend Setup
 
-Open another terminal:
+Open another terminal from the project root:
 
 ```bash
 cd frontend
@@ -130,9 +165,13 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown by Vite in your browser.
+Open the local URL displayed by Vite in your browser.
 
-## API Routes
+---
+
+## 🔗 API Routes
+
+### Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -140,27 +179,47 @@ Open the local URL shown by Vite in your browser.
 | POST | `/api/auth/login` | Login |
 | GET | `/api/auth/me` | Get current user |
 | POST | `/api/auth/logout` | Logout |
+
+### Music
+
+| Method | Endpoint | Description |
+|---|---|---|
 | POST | `/api/music/upload` | Upload music |
 | POST | `/api/music/album` | Create album |
 | GET | `/api/music` | Get music |
 | GET | `/api/music/albums` | Get albums |
-| GET | `/api/admin/users` | Get users |
+| GET | `/api/music/my-music` | Get artist's music |
+
+### Admin
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/admin/users` | Get all users |
 | PATCH | `/api/admin/users/:userId/role` | Update user role |
 
-## Environment Variables
+---
 
-Never commit your `.env` file or expose your database credentials, JWT secret, or ImageKit private key.
+## 🔒 Environment Variables and Security
 
-## Future Improvements
+- Never upload your `.env` file to GitHub.
+- Never expose your MongoDB credentials.
+- Keep your JWT secret private.
+- Never expose your ImageKit private key.
+
+---
+
+## 🚀 Future Improvements
 
 - Music search functionality
 - Playlists and favourites
-- Music streaming controls
-- Responsive mobile design
 - Recently played music
-- Improved recommendations
+- Improved music player controls
+- Responsive mobile design
+- Music recommendations
 
-## Author
+---
+
+## 👨‍💻 Author
 
 **Omraje Nilesh Shitole**
 
@@ -168,4 +227,7 @@ Never commit your `.env` file or expose your database credentials, JWT secret, o
 
 ---
 
-*This project was developed as a full-stack development learning project to practice frontend development, backend APIs, authentication, database management, file uploads, and role-based access control.*
+## 📌 About This Project
+
+This project was developed as a full-stack development learning project to gain practical experience with frontend development, REST APIs, authentication, database management, file uploads, and role-based access control.
+
