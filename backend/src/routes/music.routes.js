@@ -1,6 +1,7 @@
 
 const express = require("express");
 const multer = require("multer");
+
 const musicController = require("../controllers/music.controller");
 const authMiddleware = require("../middlewares/auth.middlesware");
 
@@ -10,7 +11,7 @@ const upload = multer({
     storage: multer.memoryStorage()
 });
 
-// Artist routes
+// Artist-only routes
 router.post(
     "/upload",
     authMiddleware.authArtist,
@@ -24,22 +25,35 @@ router.post(
     musicController.createAlbum
 );
 
-// User routes
+router.patch(
+    "/albums/:albumId/songs",
+    authMiddleware.authArtist,
+    musicController.addSongsToAlbum
+);
+
+// Only the logged-in artist's songs
+router.get(
+    "/my-music",
+    authMiddleware.authArtist,
+    musicController.getArtistMusics
+);
+
+// General music viewing routes
 router.get(
     "/",
-    authMiddleware.authUser,
+    authMiddleware.authMiddleware,
     musicController.getAllMusics
 );
 
 router.get(
     "/albums",
-    authMiddleware.authUser,
+    authMiddleware.authMiddleware,
     musicController.getAllAlbums
 );
 
 router.get(
     "/albums/:albumId",
-    authMiddleware.authUser,
+    authMiddleware.authMiddleware,
     musicController.getAlbumById
 );
 
