@@ -14,12 +14,14 @@ async function createMusic(req, res) {
             });
         }
 
-        const result = await uploadFile(file.buffer.toString("base64"));
+        const result = await uploadFile(
+            file.buffer.toString("base64")
+        );
 
         const music = await musicModel.create({
             uri: result.url,
             title,
-            artist: req.user?.id
+            artist: req.user.id
         });
 
         return res.status(201).json({
@@ -31,7 +33,10 @@ async function createMusic(req, res) {
                 artist: music.artist
             }
         });
+
     } catch (error) {
+        console.error("MUSIC UPLOAD ERROR:", error);
+
         return res.status(500).json({
             message: error.message
         });
@@ -69,13 +74,82 @@ async function createAlbum(req, res) {
                 musics: album.musics
             }
         });
+
     } catch (error) {
+        console.error("ALBUM CREATION ERROR:", error);
+
         return res.status(500).json({
             message: error.message
         });
     }
 }
 
+async function addSongsToAlbum(req, res) {
+    try {
+        const { albumId } = req.params;
+        const { musics } = req.body || {};
+
+        if (!req.user?.id) {
+            return res.status(401).json({
+                message: "Login required"
+            });
+        }
+
+        if (!Array.isArray(musics) || musics.length === 0) {
+            return res.status(400).json({
+                message: "Select at least one song"
+            });
+        }
+
+        const album = await albumModel.findOne({
+            _id: albumId,
+            artist: req.user.id
+        });
+
+        if (!album) {
+            return res.status(404).json({
+                message: "Album not found"
+            });
+        }
+
+        const songIds = [...new Set(musics)];
+
+        const songs = await musicModel.find({
+            _id: { $in: songIds },
+            artist: req.user.id
+        });
+
+        if (songs.length !== songIds.length) {
+            return res.status(400).json({
+                message: "One or more songs are invalid or do not belong to you"
+            });
+        }
+
+        const updatedAlbum = await albumModel.findByIdAndUpdate(
+            albumId,
+            {
+                $addToSet: {
+                    musics: { $each: songIds }
+                }
+            },
+            { new: true }
+        ).populate("musics");
+
+        return res.status(200).json({
+            message: "Songs added successfully",
+            album: updatedAlbum
+        });
+
+    } catch (error) {
+        console.error("ADD SONGS ERROR:", error);
+
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
+// Get all music for the general music feed
 async function getAllMusics(req, res) {
     try {
         const musics = await musicModel
@@ -86,7 +160,33 @@ async function getAllMusics(req, res) {
             message: "Musics fetched successfully",
             musics
         });
+
     } catch (error) {
+        console.error("GET MUSICS ERROR:", error);
+
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
+// Get only the logged-in artist's music
+async function getArtistMusics(req, res) {
+    try {
+        const musics = await musicModel
+            .find({
+                artist: req.user.id
+            })
+            .populate("artist", "username email");
+
+        return res.status(200).json({
+            message: "Artist music fetched successfully",
+            musics
+        });
+
+    } catch (error) {
+        console.error("GET ARTIST MUSICS ERROR:", error);
+
         return res.status(500).json({
             message: error.message
         });
@@ -104,7 +204,10 @@ async function getAllAlbums(req, res) {
             message: "Albums fetched successfully",
             albums
         });
+
     } catch (error) {
+        console.error("GET ALBUMS ERROR:", error);
+
         return res.status(500).json({
             message: error.message
         });
@@ -130,7 +233,10 @@ async function getAlbumById(req, res) {
             message: "Album fetched successfully",
             album
         });
+
     } catch (error) {
+        console.error("GET ALBUM ERROR:", error);
+
         return res.status(500).json({
             message: error.message
         });
@@ -140,7 +246,9 @@ async function getAlbumById(req, res) {
 module.exports = {
     createMusic,
     createAlbum,
+    addSongsToAlbum,
     getAllMusics,
+    getArtistMusics,
     getAllAlbums,
     getAlbumById
 };
