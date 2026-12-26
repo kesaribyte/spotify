@@ -1,43 +1,9 @@
 
 const jwt = require("jsonwebtoken");
+const usermodel = require("../model/user.model");
 
-async function authArtist(req, res, next) {
-
-    const token = req.cookies.token;
-
-    if (!token) {
-        return res.status(401).json({
-            message: "Unauthorized"
-        });
-    }
-
-    try {
-
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        if (decoded.role !== "artist") {
-            return res.status(403).json({
-                message: "You don't have access"
-            });
-        }
-
-        req.user = decoded;
-
-        next();
-
-    } catch (err) {
-        console.log(err);
-
-        return res.status(401).json({
-            message: "Unauthorized"
-        });
-    }
-}
-
-
-async function authUser(req, res, next) {
-
-    const token = req.cookies.token;
+async function authMiddleware(req, res, next) {
+    const token = req.cookies?.token;
 
     if (!token) {
         return res.status(401).json({
@@ -46,30 +12,56 @@ async function authUser(req, res, next) {
     }
 
     try {
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const user = await usermodel.findById(decoded.id);
 
-        if (decoded.role !== "user") {
-            return res.status(403).json({
-                message: "You don't have access"
+        if (!user) {
+            return res.status(401).json({
+                message: "User account not found"
             });
         }
 
-        req.user = decoded;
+        req.user = {
+            id: user._id.toString(),
+            username: user.username,
+            email: user.email,
+            role: user.role
+        };
 
         next();
 
-    } catch (err) {
-        console.log(err);
-
+    } catch (error) {
         return res.status(401).json({
-            message: "Unauthorized"
+            message: "Invalid or expired token"
         });
     }
 }
 
+function checkRole(role) {
+    return async function (req, res, next) {
+        await authMiddleware(req, res, () => {
+            if (req.user.role !== role) {
+                return res.status(403).json({
+                    message: "You don't have access"
+                });
+            }
+
+            next();
+        });
+    };
+}
+
+const authArtist = checkRole("artist");
+const authUser = checkRole("user");
+const authAdmin = checkRole("admin");
 
 module.exports = {
+    authMiddleware,
     authArtist,
-    authUser
+    authUser,
+    authAdmin
 };
